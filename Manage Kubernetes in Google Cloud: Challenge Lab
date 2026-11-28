@@ -64,6 +64,17 @@ Agrega/quita nodos automáticamente
 Autoscaling limits (2 to 6)
 Límites del autoescalado (2 a 6)
 
+//bash to review the cluster that I've created, 
+gcloud container clusters list
+
+//Para detalles mas especificos del cluster que detcete el proyecto 
+//gcloud container clusters describe hello-world-*** --zone=***
+
+//
+Verificar la salud de los componentes del sistema
+kubectl get pods -n kube-system
+
+
 --
 Task 2: Managed Prometheus / Prometheus Administrado
 Steps in order / Pasos en orden:
@@ -87,7 +98,16 @@ Steps in order / Pasos en orden:
 5. Update the YAML, then deploy it in your namespace / Actualiza el YAML y despliégalo en tu namespace
    kubectl apply -f ~/prometheus-app.yaml -n gmp-xxxx
 
-6. Update the PodMonitoring manifest, then apply it / Actualiza el manifiesto PodMonitoring y aplícalo
+6. Update the name space in pod-monitoring.yaml file 
+should looks like 
+
+apiVersion: monitoring.googleapis.com/v1
+kind: PodMonitoring
+metadata:
+  name: prometheus-test
+  namespace: gmp-x666 #<-------
+
+7.  Update the PodMonitoring manifest, then apply it / Actualiza el manifiesto PodMonitoring y aplícalo
    kubectl apply -f ~/pod-monitoring.yaml
 
 What is a Namespace? / ¿Qué es un Namespace?
