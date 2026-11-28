@@ -6,21 +6,30 @@ Flujo del Laboratorio / Lab Flow
 Check Setup -> Create Cluster -> Connect (get-credentials) -> Enable Prometheus -> Create Namespace -> Deploy App -> Configure PodMonitoring -> Deploy helloweb -> Create Log-based Metric & Alert.
 
 🇬🇧 English	& Español
+
 1. Replace CLUSTER_NAME, ZONE, and gmp-xxxx with your lab's specific values. Use the exact same cluster name across all commands.	
 1. Reemplaza CLUSTER_NAME, ZONE y gmp-xxxx por los valores específicos de tu laboratorio. Usa el mismo nombre de clúster en todos los comandos.
 
-2. Always run get-credentials before any kubectl command so your terminal knows which clúster to target.	2. Corre siempre get-credentials antes de cualquier comando kubectl para que tu terminal sepa a qué clúster apuntar.
+2. Always run get-credentials before any kubectl command so your terminal knows which clúster to target.	
+2. Corre siempre get-credentials antes de cualquier comando kubectl para que tu terminal sepa a qué clúster apuntar.
+
 3. Always append -n gmp-xxxx (your namespace) to kubectl commands, or resources will be deployed in the default namespace.	
 3. Agrega siempre -n gmp-xxxx (tu namespace) a los comandos kubectl; de lo contrario, se guardarán en default.
-4. In the PodMonitoring YAML, you must perform two edits: add namespace: gmp-xxxx under metadata and set path: /metrics in the spec.	4. En el YAML de PodMonitoring debes hacer dos cambios: agregar namespace: gmp-xxxx en metadata y poner path: /metrics en el spec.
-5. Verify your steps constantly using kubectl get pods -n gmp-xxxx and kubectl get deployments -n gmp-xxxx.	5. Verifica constantemente tus pasos ejecutando kubectl get pods -n gmp-xxxx y kubectl get deployments -n gmp-xxxx.
-6. An error in helloweb is expected; you must go to Kubernetes Engine -> Workloads to read and troubleshoot it.	6. El error en helloweb es esperado por el lab; ve a Kubernetes Engine ➡️ Workloads en la consola de GCP para leer el detalle.
+
+4. In the PodMonitoring YAML, you must perform two edits: add namespace: gmp-xxxx under metadata and set path: /metrics in the spec.	
+4. En el YAML de PodMonitoring debes hacer dos cambios: agregar namespace: gmp-xxxx en metadata y poner path: /metrics en el spec.
+
+5. Verify your steps constantly using kubectl get pods -n gmp-xxxx and kubectl get deployments -n gmp-xxxx.	
+5. Verifica constantemente tus pasos ejecutando kubectl get pods -n gmp-xxxx y kubectl get deployments -n gmp-xxxx.
+
+6. An error in helloweb is expected; you must go to Kubernetes Engine -> Workloads to read and troubleshoot it.	
+6. El error en helloweb es esperado por el lab; ve a Kubernetes Engine Workloads en la consola de GCP para leer el detalle.
+
 Paso a Paso del Laboratorio / Step-by-Step
 Setup: Verificar el Entorno / Environment Check
 
 Verifica que tu CLI de Google Cloud esté apuntando correctamente al entorno global de tu proyecto.
 gcloud config list
-
 
 Task 1: Crear el Clúster de GKE / Create GKE Cluster
 Crea un clúster de Kubernetes con 3 nodos iniciales y autoescalado habilitado (escalabilidad automática entre 2 y 6 nodos).
@@ -81,7 +90,7 @@ apiVersion: monitoring.googleapis.com/v1
 kind: PodMonitoring
 metadata:
   name: prometheus-test
-  namespace: gmp-xxxx               # ⚠️ EDICIÓN 1: Agrega esta línea con tu namespace
+  namespace: gmp-xxxx   <--- EDICIÓN 1: Agrega esta línea con tu namespace
   labels:
     app.kubernetes.io/name: prometheus-test
 spec:
@@ -94,7 +103,6 @@ Le dice al colector de Prometheus la ruta HTTP interna a la cual enviar peticion
 # Aplicar el manifiesto PodMonitoring editado
 kubectl apply -f pod-monitoring.yaml -n gmp-xxxx
 
-
 Task 3: Desplegar helloweb / Deploy helloweb
 Crea un nuevo despliegue de prueba dentro de tu namespace específico.
 
@@ -104,7 +112,6 @@ kubectl apply -f hello-app/manifests/helloweb-deployment.yaml -n gmp-xxxx
 # Comandos de verificación rápida de recursos
 kubectl get deployments -n gmp-xxxx
 kubectl get pods -n gmp-xxxx
-
 
 Task 4: Crear Métrica Basada en Registros y Alertas / Log-Based Metrics & Alerts
 1. Consulta en Logs Explorer
