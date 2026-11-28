@@ -31,7 +31,7 @@ Setup: Verificar el Entorno / Environment Check
 Verifica que tu CLI de Google Cloud esté apuntando correctamente al entorno global de tu proyecto.
 gcloud config list
 
-Task 1: Crear el Clúster de GKE / Create GKE Cluster
+TAREA 1 // TASK 1: Crear el Clúster de GKE / Create GKE Cluster
 Crea un clúster de Kubernetes con 3 nodos iniciales y autoescalado habilitado (escalabilidad automática entre 2 y 6 nodos).
 
 gcloud container clusters create CLUSTER_NAME \
@@ -59,29 +59,25 @@ gcloud container clusters describe CLUSTER_NAME --zone=ZONE
 # Verificar la salud de los pods esenciales del sistema de GKE
 kubectl get pods -n kube-system
 
-Task 2: Configurar Managed Prometheus / Prometheus Administrado
+TAREA 2 // TASK 2: Configurar Managed Prometheus / Prometheus Administrado
+
 1. Autenticar kubectl con el Clúster
 gcloud container clusters get-credentials CLUSTER_NAME --zone=ZONE
-Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
 2. Habilitar el Servicio de Prometheus Administrado en el Clúster
 gcloud container clusters update CLUSTER_NAME --enable-managed-prometheus --zone=ZONE
-Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
 3. Crear el Namespace de Trabajo
 kubectl create ns gmp-xxxx
-Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
 ¿Qué es un Namespace? / What is a Namespace?
 Es una división lógica dentro de un clúster físico que actúa como "clúster virtual". Permite separar ambientes (Dev, Testing, Prod), limitar cuotas de recursos (CPU/Memoria) y aplicar políticas de acceso (RBAC) independientes.
 
 4. Descargar el Manifiesto de la App de Ejemplo
-gcloud storage cp gs://spls/gsp510/prometheus-app.yaml .
-Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
+gcloud storage cp gs://spls/gsp510/prometheus-app.yaml . 
 
 5. Aplicar el Manifiesto en tu Namespace
 kubectl apply -f prometheus-app.yaml -n gmp-xxxx
-Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
 6. Configurar y Aplicar el Recurso PodMonitoring
 Debes realizar dos ediciones críticas al archivo pod-monitoring.yaml:
@@ -113,7 +109,7 @@ kubectl apply -f hello-app/manifests/helloweb-deployment.yaml -n gmp-xxxx
 kubectl get deployments -n gmp-xxxx
 kubectl get pods -n gmp-xxxx
 
-Task 4: Crear Métrica Basada en Registros y Alertas / Log-Based Metrics & Alerts
+TAREA 4 // TASK 4: Crear Métrica Basada en Registros y Alertas / Log-Based Metrics & Alerts
 1. Consulta en Logs Explorer
 Usa la siguiente consulta para identificar fallos en la aplicación de imágenes o formatos incorrectos de tus pods:
 
