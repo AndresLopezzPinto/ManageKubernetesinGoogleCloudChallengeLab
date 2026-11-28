@@ -1,41 +1,27 @@
-GKE + Managed Prometheus — Study Notes / Notas de Estudio
+ + Managed Prometheus — Guía de Estudio / Study Notes
+Este documento resume el flujo completo, comandos clave y configuraciones necesarias para completar el laboratorio de Google Cloud Managed Service for Prometheus (GMP).
 
-Challenge Lab Keynotes / Puntos Clave
+Puntos Clave del Lab / Challenge Lab Keynotes
+Flujo del Laboratorio / Lab Flow
+Check Setup -> Create Cluster -> Connect (get-credentials) -> Enable Prometheus -> Create Namespace -> Deploy App -> Configure PodMonitoring -> Deploy helloweb -> Create Log-based Metric & Alert.
 
-The lab flow is: check setup → create cluster → connect → enable Prometheus → namespace → deploy app → PodMonitoring → deploy helloweb.
+🇬🇧 English	& Español
+1. Replace CLUSTER_NAME, ZONE, and gmp-xxxx with your lab's specific values. Use the exact same cluster name across all commands.	1. Reemplaza CLUSTER_NAME, ZONE y gmp-xxxx por los valores específicos de tu laboratorio. Usa el mismo nombre de clúster en todos los comandos.
+2. Always run get-credentials before any kubectl command so your terminal knows which clúster to target.	2. Corre siempre get-credentials antes de cualquier comando kubectl para que tu terminal sepa a qué clúster apuntar.
+3. Always append -n gmp-xxxx (your namespace) to kubectl commands, or resources will be deployed in the default namespace.	3. Agrega siempre -n gmp-xxxx (tu namespace) a los comandos kubectl; de lo contrario, se guardarán en default.
+4. In the PodMonitoring YAML, you must perform two edits: add namespace: gmp-xxxx under metadata and set path: /metrics in the spec.	4. En el YAML de PodMonitoring debes hacer dos cambios: agregar namespace: gmp-xxxx en metadata y poner path: /metrics en el spec.
+5. Verify your steps constantly using kubectl get pods -n gmp-xxxx and kubectl get deployments -n gmp-xxxx.	5. Verifica constantemente tus pasos ejecutando kubectl get pods -n gmp-xxxx y kubectl get deployments -n gmp-xxxx.
+6. An error in helloweb is expected; you must go to Kubernetes Engine -> Workloads to read and troubleshoot it.	6. El error en helloweb es esperado por el lab; ve a Kubernetes Engine ➡️ Workloads en la consola de GCP para leer el detalle.
+🛠️ Paso a Paso del Laboratorio / Step-by-Step
+⚙️ Setup: Verificar el Entorno / Environment Check
 
-English
-
-1. Replace every *** / *tochange* with your lab's values (cluster name, zone, namespace like gmp-xxxx). Use the SAME cluster name in create, get-credentials and update.
-2. Always run get-credentials before any kubectl command, or kubectl won't know which cluster to talk to.
-3. Always add -n gmp-xxxx (your namespace) to kubectl commands, or the resources land in default.
-4. In the PodMonitoring YAML: add namespace: gmp-xxxx under metadata, and set path: /metrics at the end.
-5. Verify each step: kubectl get pods -n gmp-xxxx and kubectl get deployments -n gmp-xxxx.
-6. For helloweb, an error on the Workloads details page is expected by the lab; open Kubernetes Engine → Workloads and read it.
-
-Español
-1. Reemplaza todos los *** / *tochange* por los valores de tu lab (nombre del cluster, zona, namespace tipo gmp-xxxx). Usa el MISMO nombre de cluster en create, get-credentials y update.
-2. Ejecuta siempre get-credentials antes de cualquier comando kubectl; si no, kubectl no sabe a qué cluster conectarse.
-3. Agrega siempre -n gmp-xxxx (tu namespace) a los comandos kubectl; si no, los recursos quedan en default.
-4. En el YAML de PodMonitoring: agrega namespace: gmp-xxxx en metadata y pon path: /metrics al final.
-5. Verifica cada paso: kubectl get pods -n gmp-xxxx y kubectl get deployments -n gmp-xxxx.
-6. Con helloweb, el lab espera que veas un error en la página de detalles de Workloads; abre Kubernetes Engine → Workloads y léelo.
-
-Setup: Environment Check / Verificar el Entorno
-
-English. Check that your environment is correctly set up. This matters because the operating system and tools must be able to find and run the programs globally and safely.
-Español. Revisa que tu entorno esté bien configurado. Es fundamental porque el sistema operativo y las herramientas de desarrollo deben poder localizar, ejecutar y comunicar los programas de forma global y segura.
-
-//Bash
+Verifica que tu CLI de Google Cloud esté apuntando correctamente al entorno global de tu proyecto.
 gcloud config list
 
---
-Task 1: Create a GKE Cluster / Crear un Cluster de GKE
 
-English. Create a cluster with 3 nodes that scales automatically between 2 and 6 nodes.
-Español. Crea un cluster con 3 nodos que escala solo entre 2 y 6 nodos. Cambia CLUSTER_NAME y ZONE por los valores de tu lab (antes *tochange*).
+Task 1: Crear el Clúster de GKE / Create GKE Cluster
+Crea un clúster de Kubernetes con 3 nodos iniciales y autoescalado habilitado (escalabilidad automática entre 2 y 6 nodos).
 
-//Bash
 gcloud container clusters create CLUSTER_NAME \
     --zone=ZONE \
     --release-channel=regular \
@@ -44,173 +30,93 @@ gcloud container clusters create CLUSTER_NAME \
     --min-nodes=2 \
     --max-nodes=6
 
---zone
-Where the cluster runs
-Dónde corre el cluster
+Desglose de Parámetros / Flag Breakdown:
+--zone: Ubicación geográfica donde corre el clúster / Where the cluster runs.
+--release-channel=regular: Canal de actualizaciones equilibrado y estable / Balanced GKE update channel.
+--num-nodes=3: Cantidad inicial de nodos del clúster / Starting number of nodes.
+--enable-autoscaling: Habilita el autoescalado de nodos / Enables automatic node scaling.
+--min-nodes / --max-nodes: Límites de escalado (de 2 a 6 nodos) / Autoscaling boundaries (2 to 6).
 
---release-channel=regular
-Balanced update channel
-Canal de actualizaciones equilibrado
-
---num-nodes=3
-Starting number of nodes
-Número inicial de nodos
-
---enable-autoscaling
-Add/remove nodes automatically
-Agrega/quita nodos automáticamente
-
---min-nodes / --max-nodes
-Autoscaling limits (2 to 6)
-Límites del autoescalado (2 a 6)
-
-//bash to review the cluster that I've created, 
+Comandos Útiles de Validación:
+# Listar los clústeres para verificar la creación
 gcloud container clusters list
 
-//Para detalles mas especificos del cluster que detcete el proyecto 
-//gcloud container clusters describe hello-world-*** --zone=***
+# Obtener detalles específicos del clúster
+gcloud container clusters describe CLUSTER_NAME --zone=ZONE
 
-//
-Verificar la salud de los componentes del sistema
+# Verificar la salud de los pods esenciales del sistema de GKE
 kubectl get pods -n kube-system
 
+📈 Task 2: Configurar Managed Prometheus / Prometheus Administrado
+1. Autenticar kubectl con el Clúster
+gcloud container clusters get-credentials CLUSTER_NAME --zone=ZONE
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
---
-Task 2: Managed Prometheus / Prometheus Administrado
-Steps in order / Pasos en orden:
+2. Habilitar el Servicio de Prometheus Administrado en el Clúster
+gcloud container clusters update CLUSTER_NAME --enable-managed-prometheus --zone=ZONE
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
-1. Connect kubectl to your cluster / Conecta kubectl a tu cluster
+3. Crear el Namespace de Trabajo
+kubectl create ns gmp-xxxx
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
-//Bash
-   gcloud container clusters get-credentials CLUSTER_NAME --zone=ZONE
+💡 ¿Qué es un Namespace? / What is a Namespace?
+Es una división lógica dentro de un clúster físico que actúa como "clúster virtual". Permite separar ambientes (Dev, Testing, Prod), limitar cuotas de recursos (CPU/Memoria) y aplicar políticas de acceso (RBAC) independientes.
 
-2. Enable managed Prometheus collection / Habilita la recopilación de Prometheus administrado
+4. Descargar el Manifiesto de la App de Ejemplo
+gcloud storage cp gs://spls/gsp510/prometheus-app.yaml .
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
-//Basg
-   gcloud container clusters update CLUSTER_NAME --enable-managed-prometheus --zone=ZONE
+5. Aplicar el Manifiesto en tu Namespace
+kubectl apply -f prometheus-app.yaml -n gmp-xxxx
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
-3. Create a namespace / Crea un namespace
-   kubectl create ns gmp-xxxx
-
-4. Download the sample app / Descarga la app de ejemplo
-   gcloud storage cp gs://spls/gsp510/prometheus-app.yaml.
-
-5. Update the YAML, then deploy it in your namespace / Actualiza el YAML y despliégalo en tu namespace
-   kubectl apply -f ~/prometheus-app.yaml -n gmp-xxxx
-
-6. Update the name space in pod-monitoring.yaml file 
-should looks like 
-
-apiVersion: monitoring.googleapis.com/v1
-kind: PodMonitoring
-metadata:
-  name: prometheus-test
-  namespace: gmp-x666 #<-------
-
-7.  Update the PodMonitoring manifest, then apply it / Actualiza el manifiesto PodMonitoring y aplícalo
-   kubectl apply -f ~/pod-monitoring.yaml
-
-What is a Namespace? / ¿Qué es un Namespace?
-• EN: A way to split one physical cluster into several "virtual clusters", like offices in one building: separate spaces, shared infrastructure.
-• ES: Una forma de dividir un cluster físico en varios "clusters virtuales", como las oficinas de un edificio: espacios separados, infraestructura compartida.
-
-Isolation
-Separate dev, testing and production in one cluster
-Separa desarrollo, pruebas y producción en un solo cluster
-
-Resource quotas
-Limit CPU and memory per namespace
-Limita CPU y memoria por namespace
-
-Security (RBAC)
-Give permissions only inside one namespace
-Da permisos solo dentro de un namespace
-
-PodMonitoring YAML: the two edits / las dos modificaciones
+6. Configurar y Aplicar el Recurso PodMonitoring
+Debes realizar dos ediciones críticas al archivo pod-monitoring.yaml:
 
 apiVersion: monitoring.googleapis.com/v1
 kind: PodMonitoring
 metadata:
   name: prometheus-test
-  namespace: gmp-xxxx   # <-- add this line / agrega esta línea
+  namespace: gmp-xxxx               # ⚠️ EDICIÓN 1: Agrega esta línea con tu namespace
   labels:
     app.kubernetes.io/name: prometheus-test
-# ... at the end of the manifest / al final del manifiesto:
-    path: /metrics      # <-- add this / agrega esto
+spec:
+  selector:
+    matchLabels:
 
-• EN: path: /metrics tells the Prometheus collector which URL path of your app exposes its metrics. The collector sends GET http://POD_IP:PORT/metrics.
-• ES: path: /metrics le dice al recolector de Prometheus en qué ruta de tu app están las métricas. El recolector hace GET http://IP_DEL_POD:PUERTO/metrics.
+🔍 ¿Para qué sirve path: /metrics?
+Le dice al colector de Prometheus la ruta HTTP interna a la cual enviar peticiones GET (http://<POD_IP>:<PORT>/metrics) para extraer las métricas generadas por tu aplicación.
 
---
-Task 3: Deploy helloweb / Desplegar helloweb
+# Aplicar el manifiesto PodMonitoring editado
+kubectl apply -f pod-monitoring.yaml -n gmp-xxxx
 
-English. Create a deployment in your namespace from the manifest hello-app/manifests/helloweb-deployment.yaml, then verify it.
 
+📦 Task 3: Desplegar helloweb / Deploy helloweb
+Crea un nuevo despliegue de prueba dentro de tu namespace específico.
+
+# Desplegar helloweb
 kubectl apply -f hello-app/manifests/helloweb-deployment.yaml -n gmp-xxxx
 
+# Comandos de verificación rápida de recursos
 kubectl get deployments -n gmp-xxxx
 kubectl get pods -n gmp-xxxx
 
-Task 4:  Crea una métrica basada en registros y una política de alertas/ EN 
 
-Crea una métrica basada en registros
+🚨 Task 4: Crear Métrica Basada en Registros y Alertas / Log-Based Metrics & Alerts
+🔎 1. Consulta en Logs Explorer
+Usa la siguiente consulta para identificar fallos en la aplicación de imágenes o formatos incorrectos de tus pods:
 
-En el Explorador de registros, crea una consulta que devuelva las advertencias o los errores que viste en la sección anterior sobre el clúster.
-
-My own sample: severity=ERROR
-
-pod-image-errors
-
-resource.type="k8s_pod"
-jsonPayload.reason="Failed"
-jsonPayload.message:"Failed to apply default image tag"
-jsonPayload.message:"invalid reference format"
-
-Runquery 
 resource.type="k8s_pod"
 AND jsonPayload.reason="Failed"
 AND (jsonPayload.message:"Failed to apply default image tag" OR jsonPayload.message:"invalid reference format")
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
+📊 2. Crear una Métrica Basada en Registros
+Utiliza la consulta anterior en la sección de Log-Based Metrics dentro de la consola de Google Cloud y asígnale el nombre: pod-image-errors.
 
-JSON Alertin Plociuty 
-{
-  "displayName": "Pod Error Alert",
-  "combiner": "OR",
-  "enabled": true,
-  "conditions": [
-    {
-      "displayName": "Condition: Pod Error Threshold",
-      "conditionThreshold": {
-        "filter": "resource.type = \"k8s_pod\" AND metric.type = \"logging.googleapis.com/user/<METRIC_NAME>\"",
-        "comparison": "COMPARISON_GT",
-        "thresholdValue": 0,
-        "duration": "0s",
-        "trigger": {
-          "count": 1
-        },
-        "aggregations": [
-          {
-            "alignmentPeriod": "600s",
-            "perSeriesAligner": "ALIGN_COUNT",
-            "crossSeriesReducer": "REDUCE_SUM"
-          }
-        ]
-      }
-    }
-  ],
-  "notificationChannels": []
-}
-
-gcloud monitoring policies create \
-  --display-name="Pod Error Alert" \
-  --condition-display-name="Condition: Pod Error Threshold" \
-  --condition-filter='resource.type = "k8s_pod" AND metric.type = "logging.googleapis.com/user/<METRIC_NAME>"' \
-  --aggregation='{"alignmentPeriod": "600s", "perSeriesAligner": "ALIGN_COUNT", "crossSeriesReducer": "REDUCE_SUM"}' \
-  --duration="0s" \
-  --if="> 0" \
-  --trigger-count=1 \
-  --combiner="OR"
-
+🔔 3. Crear Política de Alerta en Cloud Monitoring
+Opción 1: Aplicar mediante Manifiesto JSON (Consola / API)
 {
   "displayName": "Pod Error Alert",
   "combiner": "OR",
@@ -221,23 +127,17 @@ gcloud monitoring policies create \
       "conditionThreshold": {
         "filter": "resource.type = \"k8s_pod\" AND metric.type = \"logging.googleapis.com/user/pod-image-errors\"",
         "comparison": "COMPARISON_GT",
-        "thresholdValue": 0,
-        "duration": "0s",
-        "trigger": {
-          "count": 1
-        },
-        "aggregations": [
-          {
-            "alignmentPeriod": "600s",
-            "perSeriesAligner": "ALIGN_COUNT",
-            "crossSeriesReducer": "REDUCE_SUM"
-          }
-        ]
-      }
-    }
-  ],
-  "notificationChannels": []
-}
 
+Opción 2: Aplicar mediante Comando de CLI gcloud
+gcloud monitoring policies create \
+  --display-name="Pod Error Alert" \
+  --condition-display-name="Condition: Pod Error Threshold" \
+  --condition-filter='resource.type = "k8s_pod" AND metric.type = "logging.googleapis.com/user/pod-image-errors"' \
+  --aggregation='{"alignmentPeriod": "600s", "perSeriesAligner": "ALIGN_COUNT", "crossSeriesReducer": "REDUCE_SUM"}' \
+  --duration="0s" \
+  --if="> 0" \
+  --trigger-count=1 \
+  --combiner="OR"
+Generated code may be subject to license restrictions n
 
 
