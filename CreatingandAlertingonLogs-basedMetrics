@@ -10,7 +10,45 @@ export PROJECT_ID=$(gcloud info --format='value(config.project)')
 
 1.4 ... Especificamente los parametros del Proyecto
 
+Comandos Útiles de Validación:
 
+# Listar los clústeres para verificar la creación
+gcloud container clusters list
 
+TAREA 2: Crea una alerta basada en registros
+
+Descripción general de las métricas basadas en registros
+
+Estas métricas pueden ayudarte a observar tendencias y patrones en un gran volumen de entradas de registro.
+
+Las métricas basadas en registros son métricas de Cloud Monitoring que se derivan del contenido de las entradas de registro. 
+
+Por ejemplo, puedes usar una métrica basada en registros para contar la cantidad de entradas de registro que contienen un mensaje en particular 
+o para extraer información sobre la latencia registrada en las entradas de registro. Puedes mostrar métricas basadas en registros en los gráficos de Cloud Monitoring, 
+y las políticas de alertas pueden supervisar estas métricas.
+
+2.1 En la barra de título de la consola de Google Cloud, escribe Explorador de registros en el campo Buscar y, 
+luego, haz clic en Explorador de registros en los resultados de la búsqueda.
+
+Copia y pega los siguientes parámetros en la ventana de consulta para crear una alerta basada en registros: 
+resource.type="gce_instance" protoPayload.methodName="v1.compute.instances.stop"
+
+Tarea 4: Implementa una aplicación simple que emita métricas
+
+1. Falta el plugin de autenticación de GKE (gke-gcloud-auth-plugin)
+En las versiones recientes de Kubernetes/GKE (v1.26+), ya no se permite el uso del helper de autenticación antiguo basado en client-go. Es obligatorio instalar y usar el plugin oficial de autenticación de Google Cloud.
+
+Solución:
+Para instalar el plugin y configurar las credenciales correctamente, ejecuta los siguientes comandos en tu terminal de Cloud Shell o entorno local:
+
+Instala el plugin de autenticación:
+
+sudo apt-get update && sudo apt-get install google-cloud-sdk-gke-gcloud-auth-plugin -y
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
+
+Fuerza el uso del nuevo plugin en tu entorno:
+
+export USE_GKE_GCLOUD_AUTH_PLUGIN=true
+Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
 
