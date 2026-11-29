@@ -110,13 +110,14 @@ kubectl get deployments -n gmp-xxxx
 kubectl get pods -n gmp-xxxx
 
 TAREA 4 // TASK 4: Crear Métrica Basada en Registros y Alertas / Log-Based Metrics & Alerts
+
 1. Consulta en Logs Explorer
 Usa la siguiente consulta para identificar fallos en la aplicación de imágenes o formatos incorrectos de tus pods:
 
 resource.type="k8s_pod"
 AND jsonPayload.reason="Failed"
 AND (jsonPayload.message:"Failed to apply default image tag" OR jsonPayload.message:"invalid reference format")
-Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
+
 
 2. Crear una Métrica Basada en Registros
 Utiliza la consulta anterior en la sección de Log-Based Metrics dentro de la consola de Google Cloud y asígnale el nombre: pod-image-errors.
