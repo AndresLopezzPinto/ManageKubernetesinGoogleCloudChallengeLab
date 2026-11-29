@@ -51,4 +51,37 @@ Fuerza el uso del nuevo plugin en tu entorno:
 export USE_GKE_GCLOUD_AUTH_PLUGIN=true
 Generated code may be subject to license restrictions not shown here. Use code with care. Learn more 
 
+Tarea 5: Crea una métrica basada en registros
+Vuelve al Explorador de registros.
+
+En Acciones, haz clic en el vínculo Crear métrica.
+
+En la página Crear métrica, ingresa lo siguiente:
+
+Tipo de métrica: Deja el parámetro de configuración predeterminado (Contador)
+Nombre de la métrica basada en registros: hello-app-error
+Selección de filtro: Actualiza la ventana Crea un filtro con la siguiente información:
+severity=ERROR
+resource.labels.container_name="hello-app"
+textPayload: "ERROR: 404 Error page not found"
+Se copió correctamente
+Haz clic en Crear métrica.
+
+Tarea 6: Crea una alerta basada en métricas
+En el menú del lado izquierdo de Logging, haz clic en Métricas basadas en registros debajo de Configurar.
+
+En Métricas definidas por el usuario, haz clic en Más acciones (ícono de más acciones) para hello-app-error y selecciona Crear alerta a partir de métricas.
+
+En Seleccionar una métrica, los parámetros de la métrica se completarán automáticamente.
+
+Actualiza la ventana progresiva a 2 min.
+Acepta los otros parámetros de configuración predeterminados.
+Haz clic en Siguiente dos veces.
+Configura las notificaciones con el canal que creaste anteriormente en el lab.
+
+Asígnale el nombre log based metric alert a la política de alertas.
+
+Haz clic en Crear política.
+
+Haz clic en Revisar mi progreso para verificar el objetivo.
 
