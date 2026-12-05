@@ -70,6 +70,9 @@ gcloud container clusters update CLUSTER_NAME --enable-managed-prometheus --zone
 3. Crear el Namespace de Trabajo
 kubectl create ns gmp-xxxx
 
+Verificar el namespace
+kubectl get ns *****
+
 ¿Qué es un Namespace? / What is a Namespace?
 Es una división lógica dentro de un clúster físico que actúa como "clúster virtual". Permite separar ambientes (Dev, Testing, Prod), limitar cuotas de recursos (CPU/Memoria) y aplicar políticas de acceso (RBAC) independientes.
 
