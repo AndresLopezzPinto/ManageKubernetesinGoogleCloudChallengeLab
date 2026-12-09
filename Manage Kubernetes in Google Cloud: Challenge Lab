@@ -102,6 +102,9 @@ Le dice al colector de Prometheus la ruta HTTP interna a la cual enviar peticion
 # Aplicar el manifiesto PodMonitoring editado
 kubectl apply -f pod-monitoring.yaml -n gmp-xxxx
 
+#Eliminar el recurso creado 
+kubectl delete podmonitoring prometheus-test -n gmp-6 --ignore-not-found
+
 Task 3: Desplegar helloweb / Deploy helloweb
 Crea un nuevo despliegue de prueba dentro de tu namespace específico.
 
@@ -113,7 +116,6 @@ kubectl get deployments -n gmp-xxxx
 kubectl get pods -n gmp-xxxx
 
 TAREA 4 // TASK 4: Crear Métrica Basada en Registros y Alertas / Log-Based Metrics & Alerts
-
 
 severity=ERROR
 resource.labels.container_name="hello-app"
